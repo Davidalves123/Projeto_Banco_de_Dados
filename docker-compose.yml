@@ -1,0 +1,11 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: reservas_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./sql/01_schema_regras.sql:/docker-entrypoint-initdb.d/01_schema_regras.sql:ro
+      - ./sql/02_seed_10k.sql:/docker-entrypoint-initdb.d/02_seed_10k.sql:ro
