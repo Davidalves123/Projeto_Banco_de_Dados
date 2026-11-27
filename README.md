@@ -107,21 +107,3 @@ Abra dois terminais `psql` (ou duas abas do pgAdmin) no `reservas_db`. Use datas
 **Resultado a anotar:** a B só destravou depois do COMMIT da A e foi rejeitada. A constraint `EXCLUDE` garante isso no banco, sem a aplicação fazer nada.
 Se a A der `ROLLBACK` no passo 3, a B é aceita.
 
-## Teste da role (mostre na oral)
-```sql
-SET ROLE app_reservas;
-SELECT * FROM reserva;                   -- ERRO: permission denied
-SELECT * FROM v_agenda_dia LIMIT 3;      -- funciona
-RESET ROLE;
-```
-
-## Cola para a avaliação oral (os dois precisam saber tudo)
-1. **Por que `btree_gist`?** O GiST puro não compara inteiros com `=`. A extensão permite combinar `sala_id WITH =` com `periodo WITH &&` no mesmo índice.
-2. **Por que o `WHERE status='ATIVA'` na constraint?** Reserva cancelada não ocupa a sala, então o horário volta a ficar livre.
-3. **Por que `'[)'` no `tstzrange`?** Início inclusivo e fim exclusivo permitem reservas coladas (10-12 e 12-14) sem conflito.
-4. **Como a role grava sem acesso às tabelas?** As functions são `SECURITY DEFINER`, então rodam com a permissão do dono. A role só tem EXECUTE nelas.
-5. **Trigger BEFORE x AFTER?** `trg_regras` é BEFORE porque valida antes de gravar. `trg_auditoria` é AFTER porque só loga o que realmente foi gravado.
-6. **View x materialized view?** A view roda a query a cada consulta (agenda em tempo real). A materialized view guarda o resultado e precisa de `REFRESH MATERIALIZED VIEW`, e serve para relatórios pesados.
-7. **O que os índices mudaram?** Passaram de Seq Scan (lê as 10.500 linhas) para Index/Bitmap Scan (lê só as linhas necessárias). Use os números do seu print.
-8. **Onde está o tratamento de erro?** `RAISE EXCEPTION` no banco, e o `app.py` só imprime `e.diag.message_primary`.
-
