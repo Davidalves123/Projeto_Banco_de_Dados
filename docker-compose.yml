@@ -1,11 +1,16 @@
+# Configuracao do Docker Compose para subir o PostgreSQL do projeto automaticamente
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16-alpine      # Imagem leve do PostgreSQL 16
     environment:
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: reservas_db
+      POSTGRES_PASSWORD: postgres  # Senha do superusuario 'postgres'
+      POSTGRES_DB: reservas_db     # Nome do banco criado automaticamente na primeira inicializacao
     ports:
-      - "5432:5432"
+      # Mapeia a porta 5433 do Windows para a porta 5432 interna do container
+      # (evita conflito caso ja exista outro Postgres rodando na 5432)
+      - "5433:5432"
     volumes:
+      # Scripts colocados em /docker-entrypoint-initdb.d/ rodam automaticamente (em ordem alfabetica)
+      # na primeira vez que o volume do banco e criado (:ro = somente leitura)
       - ./sql/01_schema_regras.sql:/docker-entrypoint-initdb.d/01_schema_regras.sql:ro
       - ./sql/02_seed_10k.sql:/docker-entrypoint-initdb.d/02_seed_10k.sql:ro
